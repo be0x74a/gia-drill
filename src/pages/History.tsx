@@ -46,20 +46,20 @@ export default function History() {
       right={
         <Link
           to="/"
-          className="rounded-lg px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-neutral-100"
+          className="rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft hover:text-ink"
         >
           Home
         </Link>
       }
     >
-      <div className="space-y-8">
+      <div className="space-y-10">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">History</h1>
+          <h1 className="font-display text-3xl text-ink">History</h1>
           {history.length > 0 ? (
             <button
               type="button"
               onClick={handleClear}
-              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:border-red-700 hover:text-red-300"
+              className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:border-incorrect hover:text-incorrect"
             >
               Clear history
             </button>
@@ -67,13 +67,13 @@ export default function History() {
         </div>
 
         {history.length === 0 ? (
-          <div className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-8 text-center">
-            <p className="text-neutral-400">
+          <div className="space-y-4 rounded-2xl border border-border bg-surface p-8 text-center shadow-soft">
+            <p className="text-muted">
               No sessions yet. Finish a practice or mock to start tracking your progress.
             </p>
             <Link
               to="/"
-              className="inline-block rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white hover:bg-indigo-500"
+              className="inline-block rounded-xl bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-strong"
             >
               Start drilling
             </Link>
@@ -82,7 +82,7 @@ export default function History() {
           <>
             {/* Per-subtest trends */}
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-faint">
                 Accuracy trend
               </h2>
               <div className="space-y-2">
@@ -93,14 +93,14 @@ export default function History() {
                     return (
                       <div
                         key={id}
-                        className="flex items-center justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-900/40 px-4 py-3"
+                        className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3 shadow-soft"
                       >
-                        <span className="text-sm font-medium text-neutral-200">
+                        <span className="text-sm font-medium text-ink">
                           {SUBTESTS[id].label}
                         </span>
                         <div className="flex items-center gap-3">
                           <Sparkline values={values} />
-                          <span className="w-12 text-right text-sm font-semibold tabular-nums text-neutral-200">
+                          <span className="w-12 text-right text-sm font-semibold tabular-nums text-ink">
                             {latest}%
                           </span>
                         </div>
@@ -113,7 +113,7 @@ export default function History() {
 
             {/* Session list */}
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-faint">
                 Sessions
               </h2>
               <ul className="space-y-2">
@@ -138,25 +138,25 @@ function SessionRow({ session }: { session: SessionResult }) {
       : `${session.runs.length} subtests`
 
   return (
-    <li className="flex items-center justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-900/40 px-4 py-3">
+    <li className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3 shadow-soft">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span
             className={`rounded px-1.5 py-0.5 text-xs font-medium uppercase ${
               session.kind === 'mock'
-                ? 'bg-indigo-950 text-indigo-300'
-                : 'bg-neutral-800 text-neutral-300'
+                ? 'bg-accent-soft text-accent-strong'
+                : 'bg-bg text-muted'
             }`}
           >
             {session.kind}
           </span>
-          <span className="truncate text-sm text-neutral-300">{subtitle}</span>
+          <span className="truncate text-sm text-ink">{subtitle}</span>
         </div>
-        <div className="text-xs text-neutral-500">{fmtDate(session.startedAt)}</div>
+        <div className="text-xs text-faint">{fmtDate(session.startedAt)}</div>
       </div>
       <div className="shrink-0 text-right">
-        <div className="text-sm font-semibold tabular-nums text-neutral-100">{pct}%</div>
-        <div className="text-xs text-neutral-500 tabular-nums">
+        <div className="text-sm font-semibold tabular-nums text-ink">{pct}%</div>
+        <div className="text-xs text-faint tabular-nums">
           {score.overallQpm.toFixed(1)} q/min
         </div>
       </div>

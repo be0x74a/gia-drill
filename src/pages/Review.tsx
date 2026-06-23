@@ -21,7 +21,7 @@ function labelsFor(item: Item, indices: number[] | null): string {
 function SvgGroup({ item, indices }: { item: Item; indices: number[] | null }) {
   if (!item.optionSvgs || indices === null || indices.length === 0) return null
   return (
-    <span className="inline-flex items-center gap-1 align-middle text-neutral-200">
+    <span className="inline-flex items-center gap-1 align-middle text-ink">
       {indices.map((i) =>
         item.optionSvgs![i] ? (
           <ShapeSvg key={i} spec={item.optionSvgs![i]} className="h-12 w-12" />
@@ -38,17 +38,17 @@ function ReviewRow({ answered }: { answered: AnsweredItem }) {
 
   return (
     <li
-      className={`rounded-xl border p-4 ${
+      className={`rounded-2xl border p-4 shadow-soft ${
         correct
-          ? 'border-green-900/60 bg-green-950/20'
-          : 'border-red-900/60 bg-red-950/20'
+          ? 'border-correct/50 bg-correct-soft'
+          : 'border-incorrect/50 bg-incorrect-soft'
       }`}
     >
       <div className="mb-2 flex items-start justify-between gap-3">
-        <p className="text-sm text-neutral-200 break-words">{item.prompt}</p>
+        <p className="break-words font-display text-base text-ink">{item.prompt}</p>
         <span
           className={`shrink-0 text-lg font-bold ${
-            correct ? 'text-green-400' : 'text-red-400'
+            correct ? 'text-correct' : 'text-incorrect'
           }`}
           aria-label={correct ? 'correct' : 'incorrect'}
         >
@@ -56,10 +56,16 @@ function ReviewRow({ answered }: { answered: AnsweredItem }) {
         </span>
       </div>
 
+      {item.stimulus ? (
+        <div className="mb-2 font-mono text-sm tracking-wide text-muted">
+          {item.stimulus}
+        </div>
+      ) : null}
+
       {item.stimulusSvg ? (
         <div className="mb-2 flex items-center gap-2">
-          <span className="text-xs uppercase tracking-wide text-neutral-500">Original:</span>
-          <span className="inline-flex items-center text-neutral-100">
+          <span className="text-xs uppercase tracking-wide text-faint">Original:</span>
+          <span className="inline-flex items-center text-ink">
             <ShapeSvg spec={item.stimulusSvg} className="h-12 w-12" />
           </span>
         </div>
@@ -67,23 +73,23 @@ function ReviewRow({ answered }: { answered: AnsweredItem }) {
 
       <dl className="space-y-1 text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <dt className="text-neutral-500">Your answer:</dt>
-          <dd className={correct ? 'text-green-300' : 'text-red-300'}>
+          <dt className="text-faint">Your answer:</dt>
+          <dd className={correct ? 'text-correct' : 'text-incorrect'}>
             {selected === null ? '— (timed out)' : labelsFor(item, selected)}
           </dd>
           {hasSvg ? <SvgGroup item={item} indices={selected} /> : null}
         </div>
         {!correct ? (
           <div className="flex flex-wrap items-center gap-2">
-            <dt className="text-neutral-500">Correct:</dt>
-            <dd className="text-green-300">{labelsFor(item, correctIdx)}</dd>
+            <dt className="text-faint">Correct:</dt>
+            <dd className="text-correct">{labelsFor(item, correctIdx)}</dd>
             {hasSvg ? <SvgGroup item={item} indices={correctIdx} /> : null}
           </div>
         ) : null}
       </dl>
 
       {item.explanation ? (
-        <p className="mt-2 border-t border-neutral-800 pt-2 text-xs text-neutral-400">
+        <p className="mt-2 border-t border-border pt-2 text-xs text-muted">
           {item.explanation}
         </p>
       ) : null}
@@ -99,10 +105,10 @@ export default function Review() {
     return (
       <Shell>
         <div className="space-y-4 text-center">
-          <p className="text-neutral-400">No results to show.</p>
+          <p className="text-muted">No results to show.</p>
           <Link
             to="/"
-            className="inline-block rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white hover:bg-indigo-500"
+            className="inline-block rounded-xl bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-strong"
           >
             Back home
           </Link>
@@ -116,30 +122,30 @@ export default function Review() {
 
   return (
     <Shell>
-      <div className="space-y-8">
+      <div className="space-y-10">
         <header className="space-y-1">
-          <h1 className="text-2xl font-bold">
+          <h1 className="font-display text-3xl text-ink">
             {result.kind === 'mock' ? 'Mock results' : 'Practice results'}
           </h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-faint">
             {new Date(result.startedAt).toLocaleString()}
           </p>
         </header>
 
         {/* Overall */}
-        <section className="space-y-3">
-          <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5 text-center">
-            <div className="text-4xl font-bold tabular-nums">
+        <section className="space-y-4">
+          <div className="rounded-2xl border border-border bg-surface p-8 text-center shadow-soft">
+            <div className="font-display text-5xl font-semibold text-ink tabular-nums">
               {score.totalCorrect}
-              <span className="text-neutral-500">/{score.totalAnswered}</span>
+              <span className="text-faint">/{score.totalAnswered}</span>
             </div>
-            <div className="text-sm text-neutral-400">
+            <div className="mt-2 text-sm text-muted">
               {overallPct}% accuracy · {score.overallQpm.toFixed(1)} questions/min
             </div>
           </div>
-          <p className="text-sm leading-relaxed text-neutral-400">
-            GIA is a race between <span className="text-neutral-200">speed</span> and{' '}
-            <span className="text-neutral-200">accuracy</span>. Answering faster lifts your
+          <p className="rounded-2xl border border-border bg-accent-soft p-5 text-sm leading-relaxed text-ink">
+            GIA is a race between <span className="font-semibold">speed</span> and{' '}
+            <span className="font-semibold">accuracy</span>. Answering faster lifts your
             questions-per-minute, but only correct answers count — pushing pace too hard
             usually drops accuracy. Aim to raise one without sinking the other.
           </p>
@@ -155,7 +161,7 @@ export default function Review() {
         {/* Per-subtest */}
         {score.perSubtest.length > 1 ? (
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-faint">
               By subtest
             </h2>
             <div className="space-y-3">
@@ -175,18 +181,18 @@ export default function Review() {
 
         {/* Item review */}
         <section className="space-y-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-faint">
             Item review
           </h2>
           {result.runs.map((run, ri) => (
             <div key={`${run.subtest}-${ri}`} className="space-y-2">
               {result.runs.length > 1 ? (
-                <h3 className="text-base font-medium text-neutral-200">
+                <h3 className="font-display text-lg text-ink">
                   {SUBTESTS[run.subtest].label}
                 </h3>
               ) : null}
               {run.answered.length === 0 ? (
-                <p className="text-sm text-neutral-500">No questions answered.</p>
+                <p className="text-sm text-faint">No questions answered.</p>
               ) : (
                 <ul className="space-y-2">
                   {run.answered.map((a, ai) => (
@@ -201,13 +207,13 @@ export default function Review() {
         <div className="flex gap-3">
           <Link
             to="/"
-            className="flex-1 rounded-xl bg-indigo-600 px-4 py-3 text-center font-semibold text-white hover:bg-indigo-500"
+            className="flex-1 rounded-xl bg-accent px-4 py-3 text-center font-semibold text-white shadow-soft hover:bg-accent-strong"
           >
             Practice again
           </Link>
           <Link
             to="/"
-            className="flex-1 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-3 text-center font-semibold text-neutral-200 hover:bg-neutral-800"
+            className="flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-center font-semibold text-ink shadow-soft hover:border-accent/60"
           >
             Back home
           </Link>

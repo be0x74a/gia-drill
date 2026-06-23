@@ -20,6 +20,9 @@ function fmtMinutes(seconds: number): string {
   return `${m}m ${s}s`
 }
 
+const selectableCard =
+  'rounded-xl border px-4 py-3 text-left transition-colors shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+
 export default function Home() {
   const navigate = useNavigate()
 
@@ -55,16 +58,18 @@ export default function Home() {
       right={
         <Link
           to="/history"
-          className="rounded-lg px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-neutral-100"
+          className="rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft hover:text-ink"
         >
           History
         </Link>
       }
     >
-      <div className="space-y-10">
-        <section className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight">Drill your GIA</h1>
-          <p className="text-neutral-400 leading-relaxed">
+      <div className="space-y-12">
+        <section className="space-y-4">
+          <h1 className="font-display text-4xl font-semibold leading-tight text-ink md:text-5xl">
+            Drill your GIA
+          </h1>
+          <p className="max-w-prose leading-relaxed text-muted">
             The General Intelligence Assessment rewards both speed and accuracy. Practice
             individual subtests to build pace, or run a full timed mock to see where you
             stand. Answer fast, but answer right — the score below shows the tradeoff.
@@ -73,7 +78,7 @@ export default function Home() {
 
         {/* Difficulty */}
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-faint">
             Difficulty
           </h2>
           <div className="flex gap-2">
@@ -83,25 +88,27 @@ export default function Home() {
                 type="button"
                 onClick={() => setDifficulty(d)}
                 aria-pressed={difficulty === d}
-                className={`flex-1 rounded-xl border px-4 py-3 text-center transition-colors ${
+                className={`flex-1 text-center ${selectableCard} ${
                   difficulty === d
-                    ? 'border-indigo-500 bg-indigo-950/50 text-indigo-100 ring-1 ring-indigo-500'
-                    : 'border-neutral-700 bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-border bg-surface text-muted hover:border-accent/60'
                 }`}
               >
-                <div className="text-base font-semibold">{DIFFICULTY_LABELS[d]}</div>
-                <div className="text-xs text-neutral-500">Level {d}</div>
+                <div className="text-base font-semibold text-ink">
+                  {DIFFICULTY_LABELS[d]}
+                </div>
+                <div className="text-xs text-faint">Level {d}</div>
               </button>
             ))}
           </div>
         </section>
 
         {/* Practice */}
-        <section className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
-          <h2 className="text-lg font-semibold">Practice a subtest</h2>
+        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-soft">
+          <h2 className="font-display text-2xl text-ink">Practice a subtest</h2>
 
           <div className="space-y-2">
-            <label className="text-sm text-neutral-400">Subtest</label>
+            <span className="text-sm text-muted">Subtest</span>
             <div className="grid gap-2">
               {SUBTEST_ORDER.map((id) => (
                 <button
@@ -109,14 +116,14 @@ export default function Home() {
                   type="button"
                   onClick={() => setSubtest(id)}
                   aria-pressed={subtest === id}
-                  className={`rounded-xl border px-4 py-3 text-left transition-colors ${
+                  className={`${selectableCard} ${
                     subtest === id
-                      ? 'border-indigo-500 bg-indigo-950/50 ring-1 ring-indigo-500'
-                      : 'border-neutral-700 bg-neutral-900 hover:bg-neutral-800'
+                      ? 'border-accent bg-accent-soft'
+                      : 'border-border bg-raised hover:border-accent/60'
                   }`}
                 >
-                  <div className="font-medium">{SUBTESTS[id].label}</div>
-                  <div className="text-xs text-neutral-500 line-clamp-2">
+                  <div className="font-medium text-ink">{SUBTESTS[id].label}</div>
+                  <div className="line-clamp-2 text-xs text-faint">
                     {SUBTESTS[id].instructions}
                   </div>
                 </button>
@@ -126,38 +133,29 @@ export default function Home() {
 
           {/* Mode */}
           <div className="space-y-2">
-            <label className="text-sm text-neutral-400">Mode</label>
+            <span className="text-sm text-muted">Mode</span>
             <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setMode('count')}
-                aria-pressed={mode === 'count'}
-                className={`flex-1 rounded-xl border px-4 py-2.5 transition-colors ${
-                  mode === 'count'
-                    ? 'border-indigo-500 bg-indigo-950/50 ring-1 ring-indigo-500'
-                    : 'border-neutral-700 bg-neutral-900 hover:bg-neutral-800'
-                }`}
-              >
-                Fixed count
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('timed')}
-                aria-pressed={mode === 'timed'}
-                className={`flex-1 rounded-xl border px-4 py-2.5 transition-colors ${
-                  mode === 'timed'
-                    ? 'border-indigo-500 bg-indigo-950/50 ring-1 ring-indigo-500'
-                    : 'border-neutral-700 bg-neutral-900 hover:bg-neutral-800'
-                }`}
-              >
-                Timed
-              </button>
+              {(['count', 'timed'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  aria-pressed={mode === m}
+                  className={`flex-1 rounded-xl border px-4 py-2.5 font-medium transition-colors shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    mode === m
+                      ? 'border-accent bg-accent-soft text-ink'
+                      : 'border-border bg-raised text-muted hover:border-accent/60'
+                  }`}
+                >
+                  {m === 'count' ? 'Fixed count' : 'Timed'}
+                </button>
+              ))}
             </div>
           </div>
 
           {mode === 'count' ? (
             <div className="space-y-2">
-              <label htmlFor="count" className="text-sm text-neutral-400">
+              <label htmlFor="count" className="text-sm text-muted">
                 Number of questions
               </label>
               <input
@@ -167,12 +165,12 @@ export default function Home() {
                 max={200}
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
-                className="w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-2.5 text-lg text-neutral-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-lg text-ink focus:border-accent focus:outline-none"
               />
             </div>
           ) : (
             <div className="space-y-2">
-              <label htmlFor="seconds" className="text-sm text-neutral-400">
+              <label htmlFor="seconds" className="text-sm text-muted">
                 Time limit (seconds)
               </label>
               <input
@@ -183,15 +181,15 @@ export default function Home() {
                 step={10}
                 value={seconds}
                 onChange={(e) => setSeconds(Number(e.target.value))}
-                className="w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-2.5 text-lg text-neutral-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-lg text-ink focus:border-accent focus:outline-none"
               />
             </div>
           )}
 
-          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-3">
+          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border bg-raised px-4 py-3">
             <span>
-              <span className="font-medium">Instant feedback</span>
-              <span className="block text-xs text-neutral-500">
+              <span className="font-medium text-ink">Instant feedback</span>
+              <span className="block text-xs text-faint">
                 Show correct/incorrect after each answer.
               </span>
             </span>
@@ -199,32 +197,32 @@ export default function Home() {
               type="checkbox"
               checked={instantFeedback}
               onChange={(e) => setInstantFeedback(e.target.checked)}
-              className="h-5 w-5 accent-indigo-500"
+              className="h-5 w-5 accent-[var(--accent)]"
             />
           </label>
 
           <button
             type="button"
             onClick={startPractice}
-            className="w-full rounded-xl bg-indigo-600 px-4 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-indigo-500"
+            className="min-h-[3rem] w-full rounded-xl bg-accent px-4 text-lg font-semibold text-white shadow-soft transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Start practice
           </button>
         </section>
 
         {/* Mock */}
-        <section className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
-          <h2 className="text-lg font-semibold">Full GIA mock</h2>
-          <p className="text-sm text-neutral-400">
+        <section className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-soft">
+          <h2 className="font-display text-2xl text-ink">Full GIA mock</h2>
+          <p className="text-sm leading-relaxed text-muted">
             All {MOCK_CONFIG.length} subtests, back-to-back and timed — about{' '}
             {totalMockQuestions} questions in {fmtMinutes(totalMockSeconds)}. No feedback
             until the end, just like the real thing.
           </p>
-          <ul className="space-y-1 text-sm text-neutral-500">
+          <ul className="space-y-1.5 text-sm text-muted">
             {MOCK_CONFIG.map((c) => (
               <li key={c.subtest} className="flex justify-between">
                 <span>{SUBTESTS[c.subtest].label}</span>
-                <span className="tabular-nums">
+                <span className="font-mono text-faint tabular-nums">
                   {c.count} Q / {fmtMinutes(c.seconds)}
                 </span>
               </li>
@@ -233,7 +231,7 @@ export default function Home() {
           <button
             type="button"
             onClick={startMock}
-            className="w-full rounded-xl border border-indigo-500 bg-indigo-950/40 px-4 py-3.5 text-lg font-semibold text-indigo-100 transition-colors hover:bg-indigo-900/40"
+            className="min-h-[3rem] w-full rounded-xl border border-accent bg-accent-soft px-4 text-lg font-semibold text-accent-strong shadow-soft transition-colors hover:bg-accent hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Start full mock
           </button>

@@ -40,17 +40,14 @@ export default function Practice() {
       right={
         <Link
           to="/"
-          className="rounded-lg px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-neutral-100"
+          className="rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft hover:text-ink"
         >
           Quit
         </Link>
       }
     >
       <div className="space-y-6">
-        <header className="space-y-1">
-          <h1 className="text-xl font-semibold">{def.label}</h1>
-          <p className="text-sm text-neutral-400">{def.instructions}</p>
-        </header>
+        <p className="text-sm text-muted">{def.instructions}</p>
 
         <RunView
           subtest={config.subtest}

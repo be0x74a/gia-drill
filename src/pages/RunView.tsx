@@ -1,5 +1,6 @@
 import QuestionCard from '../components/QuestionCard'
 import Timer from '../components/Timer'
+import { SUBTESTS } from '../generators'
 import type { Difficulty, SubtestId } from '../generators/types'
 import type { SubtestRun } from '../engine/session'
 import { useSubtestRun } from '../engine/useSubtestRun'
@@ -36,15 +37,20 @@ export default function RunView(props: RunViewProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        {props.mode === 'count' ? (
-          <span className="font-mono text-sm tabular-nums text-neutral-400">
-            {Math.min(run.index + 1, run.count)} / {run.count}
+        <div className="flex items-baseline gap-2">
+          <span className="font-display text-lg text-ink">
+            {SUBTESTS[props.subtest].label}
           </span>
-        ) : (
-          <span className="font-mono text-sm tabular-nums text-neutral-400">
-            {run.answeredCount} answered
-          </span>
-        )}
+          {props.mode === 'count' ? (
+            <span className="font-mono text-sm text-muted tabular-nums">
+              {Math.min(run.index + 1, run.count)} / {run.count}
+            </span>
+          ) : (
+            <span className="font-mono text-sm text-muted tabular-nums">
+              {run.answeredCount} answered
+            </span>
+          )}
+        </div>
         {props.mode === 'timed' ? (
           <Timer
             seconds={props.seconds}
@@ -62,17 +68,32 @@ export default function RunView(props: RunViewProps) {
         feedback={run.feedback}
       />
 
-      <div className="min-h-[1.5rem] text-center text-sm text-neutral-500">
+      <div className="space-y-2">
         {run.phase === 'feedback' ? (
-          <button
-            type="button"
-            onClick={run.advance}
-            className="rounded-lg px-4 py-2 text-indigo-300 hover:bg-neutral-800"
-          >
-            Press Enter for next →
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={run.advance}
+              className="flex min-h-[3rem] w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-semibold text-white shadow-soft transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Next →
+            </button>
+            <p className="text-center text-xs text-faint">or press Enter</p>
+          </>
         ) : run.isMulti ? (
-          <span>Select all that apply, then press Enter to submit.</span>
+          <>
+            <button
+              type="button"
+              onClick={run.submit}
+              disabled={run.selected.length === 0}
+              className="flex min-h-[3rem] w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-semibold text-white shadow-soft transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:opacity-40"
+            >
+              Submit
+            </button>
+            <p className="text-center text-xs text-faint">
+              Select all that apply, then submit (or press Enter)
+            </p>
+          </>
         ) : null}
       </div>
     </div>

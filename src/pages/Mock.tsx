@@ -73,7 +73,7 @@ export default function Mock() {
   if (!current || !def) {
     return (
       <Shell>
-        <p className="text-neutral-400">Mock complete.</p>
+        <p className="text-muted">Mock complete.</p>
       </Shell>
     )
   }
@@ -83,33 +83,35 @@ export default function Mock() {
       right={
         <Link
           to="/"
-          className="rounded-lg px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-neutral-100"
+          className="rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft hover:text-ink"
         >
           Quit
         </Link>
       }
     >
       <div className="space-y-6">
-        <div className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <div className="text-xs font-semibold uppercase tracking-wide text-faint">
           Subtest {step + 1} of {MOCK_CONFIG.length}
         </div>
 
         {stage === 'ready' ? (
-          <div className="space-y-6 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 text-center">
+          <div className="space-y-6 rounded-2xl border border-border bg-surface p-8 text-center shadow-soft">
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold">{def.label}</h1>
-              <p className="text-neutral-400">{def.instructions}</p>
+              <p className="text-xs uppercase tracking-wide text-faint">Next up</p>
+              <h1 className="font-display text-3xl text-ink">{def.label}</h1>
+              <p className="mx-auto max-w-prose text-muted">{def.instructions}</p>
             </div>
-            <div className="text-lg text-neutral-200">
+            <div className="font-mono text-lg text-ink tabular-nums">
               {current.count} questions · {fmtMinutes(current.seconds)}
             </div>
             <button
               type="button"
               onClick={begin}
-              className="w-full rounded-xl bg-indigo-600 px-4 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-indigo-500"
+              className="min-h-[3rem] w-full rounded-xl bg-accent px-4 text-lg font-semibold text-white shadow-soft transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              Press Enter to begin
+              Begin
             </button>
+            <p className="text-xs text-faint">or press Enter</p>
           </div>
         ) : (
           <RunView
