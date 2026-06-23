@@ -108,6 +108,13 @@ export function generate(difficulty: Difficulty, rng: RNG): Item {
         superlativeWhich: which,
         statements: stmtMetas,
         comparativeHigher: true,
+        rel: {
+          comparative: rel.comparative,
+          oppComparative: rel.oppComparative,
+          baseAdj: baseAdj(rel),
+          superlativeMost: rel.superlativeMost,
+          superlativeLeast: rel.superlativeLeast,
+        },
       },
     }
   }
@@ -150,6 +157,13 @@ export function generate(difficulty: Difficulty, rng: RNG): Item {
       queriedTruth,
       comparativeHigher: true,
       statements: stmtMetas,
+      rel: {
+        comparative: rel.comparative,
+        oppComparative: rel.oppComparative,
+        baseAdj: baseAdj(rel),
+        superlativeMost: rel.superlativeMost,
+        superlativeLeast: rel.superlativeLeast,
+      },
     },
   }
 }

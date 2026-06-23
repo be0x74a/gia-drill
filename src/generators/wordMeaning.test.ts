@@ -91,6 +91,7 @@ describe('word meaning generator', () => {
           const answer = item.options[item.correctIndex!]
           // answer is a listed antonym of target
           expect(antonymsOf.get(target)?.has(answer)).toBe(true)
+          const aCluster = clusterOf.get(answer)
           // no distractor is also an antonym OR synonym of target
           item.options.forEach((w, idx) => {
             if (idx === item.correctIndex) return
@@ -100,6 +101,12 @@ describe('word meaning generator', () => {
             const tCluster = clusterOf.get(target)
             if (tCluster !== undefined) {
               expect(clusterOf.get(w)).not.toBe(tCluster)
+            }
+            // not a synonym of the ANSWER either: a word in the answer's cluster
+            // would itself be a valid opposite of the target, creating a second
+            // correct answer. (The generator forbids the answer's cluster.)
+            if (aCluster !== undefined) {
+              expect(clusterOf.get(w)).not.toBe(aCluster)
             }
             // also the distractor itself isn't the target
             expect(w).not.toBe(target)

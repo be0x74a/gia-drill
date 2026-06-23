@@ -31,9 +31,8 @@ describe('number speed generator', () => {
         const outlier = item.meta.outlier as number
         expect(item.options[item.correctIndex!]).toBe(String(outlier))
 
-        // compute sum-of-distances for each number
-        const dists = nums.map((n) => sumDist(n, nums.filter((m, i) => nums.indexOf(n) !== i || m !== n)))
-        // safer recompute using indices
+        // independent sum-of-distances for each number (by index, so equal
+        // values are handled correctly)
         const sd = nums.map((_, i) => {
           const others = nums.filter((_v, j) => j !== i)
           return sumDist(nums[i], others)
@@ -54,8 +53,6 @@ describe('number speed generator', () => {
 
         // options correspond to the three numbers
         expect(item.options.slice().sort()).toEqual(nums.map(String).slice().sort())
-        // (suppress unused)
-        void dists
       }
     }
   })
