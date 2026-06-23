@@ -38,7 +38,7 @@ export default function RunView(props: RunViewProps) {
       <div className="flex items-center justify-between gap-4">
         {props.mode === 'count' ? (
           <span className="font-mono text-sm tabular-nums text-neutral-400">
-            {Math.min(run.answeredCount + 1, run.count)} / {run.count}
+            {Math.min(run.index + 1, run.count)} / {run.count}
           </span>
         ) : (
           <span className="font-mono text-sm tabular-nums text-neutral-400">

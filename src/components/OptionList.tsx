@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { SvgSpec } from '../generators/types'
+import ShapeSvg from './ShapeSvg'
 
 interface OptionListProps {
   options: string[]
@@ -15,25 +16,6 @@ const LETTERS = 'ABCDEFGHI'
 
 function hotkeyLabel(i: number): string {
   return `${i + 1} / ${LETTERS[i] ?? ''}`.trim()
-}
-
-function OptionSvg({ spec }: { spec: SvgSpec }) {
-  return (
-    <svg
-      viewBox={spec.viewBox}
-      className="w-full max-w-[140px] aspect-square mx-auto"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      {spec.paths.map((p, i) => (
-        <path key={i} d={p.d} transform={p.transform} fill={p.fill ?? 'none'} />
-      ))}
-    </svg>
-  )
 }
 
 export default function OptionList({
@@ -133,7 +115,7 @@ export default function OptionList({
             </span>
             <span className="flex-1">
               {isSvg ? (
-                <OptionSvg spec={optionSvgs![i]} />
+                <ShapeSvg spec={optionSvgs![i]} />
               ) : (
                 <span className="text-lg">{label}</span>
               )}

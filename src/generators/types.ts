@@ -3,7 +3,7 @@ export type SubtestId = 'reasoning' | 'perceptual' | 'numberSpeed' | 'wordMeanin
 
 export interface SvgSpec {
   viewBox: string
-  paths: { d: string; transform?: string; fill?: string }[]
+  paths: { d: string; transform?: string; fill?: string; stroke?: string }[]
 }
 
 export interface Item {
@@ -11,6 +11,7 @@ export interface Item {
   prompt: string
   options: string[] // text labels for each option (always present, even for SVG items)
   optionSvgs?: SvgSpec[] // present for spatial; same length as options
+  stimulusSvg?: SvgSpec // reference shape shown above the question (spatial)
   correctIndex?: number // single-answer items
   correctSet?: number[] // multi-answer items ("how many ..."), sorted ascending
   explanation: string // one-line rationale for the review screen

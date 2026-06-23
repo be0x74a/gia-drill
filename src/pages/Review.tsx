@@ -2,9 +2,10 @@ import { Link, useLocation } from 'react-router-dom'
 import Shell from '../components/Shell'
 import ScoreBar from '../components/ScoreBar'
 import { SUBTESTS } from '../generators'
-import type { Item, SvgSpec } from '../generators/types'
+import type { Item } from '../generators/types'
 import type { AnsweredItem, SessionResult } from '../engine/session'
 import { scoreSession } from '../engine/scoring'
+import ShapeSvg from '../components/ShapeSvg'
 
 function correctIndicesOf(item: Item): number[] {
   if (item.correctSet !== undefined) return item.correctSet
@@ -17,31 +18,14 @@ function labelsFor(item: Item, indices: number[] | null): string {
   return indices.map((i) => item.options[i]).join(', ')
 }
 
-function MiniSvg({ spec }: { spec: SvgSpec }) {
-  return (
-    <svg
-      viewBox={spec.viewBox}
-      className="h-12 w-12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      {spec.paths.map((p, i) => (
-        <path key={i} d={p.d} transform={p.transform} fill={p.fill ?? 'none'} />
-      ))}
-    </svg>
-  )
-}
-
 function SvgGroup({ item, indices }: { item: Item; indices: number[] | null }) {
   if (!item.optionSvgs || indices === null || indices.length === 0) return null
   return (
     <span className="inline-flex items-center gap-1 align-middle text-neutral-200">
       {indices.map((i) =>
-        item.optionSvgs![i] ? <MiniSvg key={i} spec={item.optionSvgs![i]} /> : null,
+        item.optionSvgs![i] ? (
+          <ShapeSvg key={i} spec={item.optionSvgs![i]} className="h-12 w-12" />
+        ) : null,
       )}
     </span>
   )
@@ -71,6 +55,15 @@ function ReviewRow({ answered }: { answered: AnsweredItem }) {
           {correct ? '✓' : '✗'}
         </span>
       </div>
+
+      {item.stimulusSvg ? (
+        <div className="mb-2 flex items-center gap-2">
+          <span className="text-xs uppercase tracking-wide text-neutral-500">Original:</span>
+          <span className="inline-flex items-center text-neutral-100">
+            <ShapeSvg spec={item.stimulusSvg} className="h-12 w-12" />
+          </span>
+        </div>
+      ) : null}
 
       <dl className="space-y-1 text-sm">
         <div className="flex flex-wrap items-center gap-2">

@@ -73,20 +73,19 @@ describe('spatial generator', () => {
           expect(kinds.length).toBe(expectedCount)
         }
 
-        // the base shape must be provably asymmetric so rotation != reflection
-        const base = item.meta.base as SvgSpec
-        // recover points from path
-        const pts = parsePath(base.paths[0].d)
+        // the stimulus (reference) shape must always be present and provably
+        // asymmetric so rotation != reflection.
+        expect(item.stimulusSvg).toBeDefined()
+        const stimulus = item.stimulusSvg as SvgSpec
+        const pts = parsePath(stimulus.paths[0].d)
         expect(isChiral(pts)).toBe(true)
 
         const mode = item.meta.mode as string
 
-        // gather candidate svgs depending on mode
-        const candidateSvgs: SvgSpec[] =
-          mode === 'single'
-            ? (item.optionSvgs as SvgSpec[])
-            : (item.meta.candidateSvgs as SvgSpec[])
+        // candidates are always the real optionSvgs now
+        const candidateSvgs = item.optionSvgs as SvgSpec[]
         expect(candidateSvgs.length).toBe(kinds.length)
+        expect(item.optionSvgs!.length).toBe(item.options.length)
 
         // verify transform kinds match labels
         kinds.forEach((kind, i) => {
@@ -102,19 +101,30 @@ describe('spatial generator', () => {
         if (mode === 'single') {
           // exactly one rotation
           expect(kinds.filter((k) => k === 'rotation').length).toBe(1)
-          expect(item.optionSvgs!.length).toBe(item.options.length)
           expect(kinds[item.correctIndex!]).toBe('rotation')
-        } else if (mode === 'count') {
-          const trueCount = kinds.filter((k) => k === 'rotation').length
-          expect(Number(item.options[item.correctIndex!])).toBe(trueCount)
-          // true count appears once
-          expect(item.options.filter((o) => Number(o) === trueCount).length).toBe(1)
-          // correctSet = rotation candidate indices
+          // single mode is NOT multi-select
+          expect(item.correctSet).toBeUndefined()
+        } else if (mode === 'multi') {
+          // correctIndex must not be set; this is multi-select
+          expect(item.correctIndex).toBeUndefined()
           const rotIdx = kinds.map((k, i) => (k === 'rotation' ? i : -1)).filter((i) => i >= 0)
+          // correctSet = rotation candidate indices
           expect(item.correctSet).toEqual(rotIdx)
+          // every correctSet candidate is a pure rotation
+          rotIdx.forEach((i) => {
+            const t = transformOf(candidateSvgs[i])
+            expect(t).toMatch(/rotate\(/)
+            expect(t).not.toMatch(/scale\(-1|scaleX\(-1/)
+          })
+          // every non-correctSet candidate is a reflection
+          candidateSvgs.forEach((_, i) => {
+            if (!rotIdx.includes(i)) {
+              expect(transformOf(candidateSvgs[i])).toMatch(/scale\(-1|scaleX\(-1/)
+            }
+          })
           // at least one of each kind
-          expect(trueCount).toBeGreaterThanOrEqual(1)
-          expect(trueCount).toBeLessThan(kinds.length)
+          expect(rotIdx.length).toBeGreaterThanOrEqual(1)
+          expect(rotIdx.length).toBeLessThan(kinds.length)
         } else {
           throw new Error('unknown mode')
         }
@@ -128,7 +138,7 @@ describe('spatial generator', () => {
       modes.add(generate(2, makeRng(seed)).meta.mode as string)
     }
     expect(modes.has('single')).toBe(true)
-    expect(modes.has('count')).toBe(true)
+    expect(modes.has('multi')).toBe(true)
   })
 })
 

@@ -5,6 +5,11 @@ const VIEWBOX = '0 0 100 100'
 const CX = 50
 const CY = 50
 
+// Visible colors on a near-black (bg-neutral-950) background.
+const STIMULUS_FILL = '#818cf8' // indigo-400 accent for the reference shape
+const CANDIDATE_FILL = '#cbd5e1' // slate-300, light so it shows on dark buttons
+const CANDIDATE_STROKE = '#475569' // slate-600 subtle outline
+
 const ROTATION_ANGLES = [45, 90, 135, 180, 225, 270, 315] // 0 excluded (trivial identity)
 
 /**
@@ -41,8 +46,22 @@ function makeChiralPolygon(rng: RNG): Point[] {
   }
 }
 
+function stimulusSpec(d: string): SvgSpec {
+  return { viewBox: VIEWBOX, paths: [{ d, fill: STIMULUS_FILL, stroke: CANDIDATE_STROKE }] }
+}
+
 function rotationSpec(d: string, angle: number): SvgSpec {
-  return { viewBox: VIEWBOX, paths: [{ d, transform: `rotate(${angle} ${CX} ${CY})`, fill: '#334155' }] }
+  return {
+    viewBox: VIEWBOX,
+    paths: [
+      {
+        d,
+        transform: `rotate(${angle} ${CX} ${CY})`,
+        fill: CANDIDATE_FILL,
+        stroke: CANDIDATE_STROKE,
+      },
+    ],
+  }
 }
 
 function reflectionSpec(d: string, rng: RNG): SvgSpec {
@@ -50,25 +69,25 @@ function reflectionSpec(d: string, rng: RNG): SvgSpec {
   const angle = rng.pick([0, ...ROTATION_ANGLES])
   const mirror = `translate(${2 * CX} 0) scale(-1 1)`
   const transform = angle === 0 ? mirror : `rotate(${angle} ${CX} ${CY}) ${mirror}`
-  return { viewBox: VIEWBOX, paths: [{ d, transform, fill: '#334155' }] }
+  return { viewBox: VIEWBOX, paths: [{ d, transform, fill: CANDIDATE_FILL, stroke: CANDIDATE_STROKE }] }
 }
 
 export function generate(difficulty: Difficulty, rng: RNG): Item {
   const pts = makeChiralPolygon(rng)
   const d = pathFromPoints(pts)
-  const baseSvg: SvgSpec = { viewBox: VIEWBOX, paths: [{ d, fill: '#0f172a' }] }
+  const stimulusSvg = stimulusSpec(d)
 
   const numCandidates = difficulty === 1 ? 4 : difficulty === 2 ? (rng.bool() ? 4 : 5) : 5
 
-  // Mode A: exactly one rotation. Mode B: count rotations.
-  const mode: 'single' | 'count' = rng.bool() ? 'single' : 'count'
+  // Mode A (single): exactly one rotation; pick it.
+  // Mode B (multi): select all rotations (at least one of each kind).
+  const mode: 'single' | 'multi' = rng.bool() ? 'single' : 'multi'
 
   let numRotations: number
   if (mode === 'single') {
     numRotations = 1
   } else {
-    // between 1 and numCandidates-1 so the count is non-trivial and there's at
-    // least one of each kind.
+    // between 1 and numCandidates-1 so there's at least one of each kind.
     numRotations = rng.int(1, numCandidates - 1)
   }
 
@@ -93,46 +112,33 @@ export function generate(difficulty: Difficulty, rng: RNG): Item {
     const correctIndex = shuffledKinds.indexOf('rotation')
     return {
       subtest: 'spatial',
-      prompt:
-        'Which shape is the same as the original, just rotated (not a mirror image)?',
+      prompt: 'Which shape is the same as the original, just rotated (not a mirror image)?',
       options,
       optionSvgs,
+      stimulusSvg,
       correctIndex,
       explanation:
         'Only one candidate is a pure rotation of the original; the others are mirror images.',
-      meta: { mode, kinds: shuffledKinds, base: baseSvg },
+      meta: { mode, kinds: shuffledKinds },
     }
   }
 
-  // count mode
+  // multi mode: select all rotations
   const rotationIndices = shuffledKinds
     .map((k, i) => (k === 'rotation' ? i : -1))
     .filter((i) => i >= 0)
-  const trueCount = rotationIndices.length
-  const countOptions = buildCountOptions(rng, trueCount, numCandidates)
-  const correctIndex = countOptions.indexOf(trueCount)
+  const correctLabels = rotationIndices.map((i) => options[i]).join(' and ')
 
   return {
     subtest: 'spatial',
-    // options are count choices; the candidate shapes live in meta.candidateSvgs
-    // since they don't correspond 1:1 to the count options.
-    prompt: 'How many of these are rotations of the original (not mirror images)?',
-    options: countOptions.map(String),
-    correctIndex,
-    correctSet: rotationIndices, // for review: which candidates are rotations
-    explanation: `${trueCount} of ${numCandidates} candidates are rotations; the rest are mirror images.`,
-    meta: { mode, kinds: shuffledKinds, base: baseSvg, candidateSvgs: optionSvgs },
+    prompt: 'Select all the shapes that are rotations of the original (not mirror images).',
+    options,
+    optionSvgs,
+    stimulusSvg,
+    correctSet: rotationIndices,
+    explanation: `${correctLabels} ${
+      rotationIndices.length === 1 ? 'is a rotation' : 'are rotations'
+    } of the original; the rest are mirror images.`,
+    meta: { mode, kinds: shuffledKinds },
   }
-}
-
-function buildCountOptions(rng: RNG, trueCount: number, numCandidates: number): number[] {
-  const set = new Set<number>([trueCount])
-  let guard = 0
-  while (set.size < 4 && guard < 200) {
-    guard++
-    const cand = trueCount + rng.int(-2, 2)
-    if (cand >= 0 && cand <= numCandidates) set.add(cand)
-  }
-  for (let v = 0; v <= numCandidates && set.size < 4; v++) set.add(v)
-  return rng.shuffle(Array.from(set))
 }

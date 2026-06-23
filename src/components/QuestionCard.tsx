@@ -1,5 +1,6 @@
 import type { Item } from '../generators/types'
 import OptionList from './OptionList'
+import ShapeSvg from './ShapeSvg'
 
 interface QuestionCardProps {
   item: Item
@@ -21,6 +22,20 @@ export default function QuestionCard({
 
   return (
     <div className="space-y-6">
+      {item.stimulusSvg ? (
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            Original
+          </span>
+          <div className="rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-neutral-100">
+            <ShapeSvg
+              spec={item.stimulusSvg}
+              className="w-32 h-32 max-w-[40vw] aspect-square"
+            />
+          </div>
+        </div>
+      ) : null}
+
       <div
         className={
           mono
