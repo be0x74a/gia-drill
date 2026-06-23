@@ -3,7 +3,6 @@ dist
 .DS_Store
 *.local
 
-# Interactive / Playwright test artifacts
+# Interactive / Playwright test artifacts (screenshots taken at repo root)
 /.playwright-mcp/
-/spatial2.png
-/review.png
+/*.png
