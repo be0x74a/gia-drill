@@ -74,7 +74,7 @@ export function generate(difficulty: Difficulty, rng: RNG): Item {
 
   return {
     subtest: 'numberSpeed',
-    prompt: `Which number is furthest from the other two?\n${nums.join('    ')}`,
+    prompt: 'Which number is furthest from the other two?',
     options,
     correctIndex,
     explanation: `${near[0]} and ${near[1]} are close together; ${outlier} is furthest from both.`,

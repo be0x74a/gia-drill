@@ -78,10 +78,10 @@ export function generate(difficulty: Difficulty, rng: RNG): Item {
     const isSame = x.toLowerCase() === y.toLowerCase()
     const options = ['Same', 'Different']
     const correctIndex = isSame ? 0 : 1
-    const prompt = `Look at the highlighted pair (#${idx + 1}): ${x} ${y}. Are the two letters the same letter (ignoring case)?\nRow: ${pairsText}`
     return {
       subtest: 'perceptual',
-      prompt,
+      prompt: 'Are these two letters the same letter, ignoring case?',
+      stimulus: `${x} ${y}`,
       options,
       correctIndex,
       explanation: `Pair "${x} ${y}" is ${isSame ? 'the same letter' : 'different letters'} (ignoring case).`,
@@ -93,11 +93,11 @@ export function generate(difficulty: Difficulty, rng: RNG): Item {
   const candidates = buildCountOptions(rng, trueCount, numPairs)
   const optionStrings = candidates.map((n) => String(n))
   const correctIndex = candidates.indexOf(trueCount)
-  const prompt = `How many of these letter pairs match (the same letter, ignoring case)?\n${pairsText}`
 
   return {
     subtest: 'perceptual',
-    prompt,
+    prompt: 'How many of these pairs are the same letter, ignoring case?',
+    stimulus: pairsText,
     options: optionStrings,
     correctIndex,
     explanation: `${trueCount} of ${numPairs} pairs match (same letter ignoring case).`,

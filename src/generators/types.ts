@@ -11,6 +11,7 @@ export interface Item {
   prompt: string
   options: string[] // text labels for each option (always present, even for SVG items)
   optionSvgs?: SvgSpec[] // present for spatial; same length as options
+  stimulus?: string // isolated test data (letter pairs, target word) shown apart from the instruction
   stimulusSvg?: SvgSpec // reference shape shown above the question (spatial)
   correctIndex?: number // single-answer items
   correctSet?: number[] // multi-answer items ("how many ..."), sorted ascending

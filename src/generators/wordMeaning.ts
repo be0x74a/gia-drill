@@ -55,7 +55,7 @@ function synonyms(difficulty: Difficulty, rng: RNG): Item {
 
   return {
     subtest: 'wordMeaning',
-    prompt: `Which two words are closest in meaning?\n${optionWords.join(', ')}`,
+    prompt: 'Which two words are closest in meaning?',
     options: optionWords,
     correctSet,
     explanation: `"${pair[0]}" and "${pair[1]}" both mean "${cluster.meaning}".`,
@@ -79,7 +79,7 @@ function oddOneOut(difficulty: Difficulty, rng: RNG): Item {
 
   return {
     subtest: 'wordMeaning',
-    prompt: `Which word does NOT belong?\n${optionWords.join(', ')}`,
+    prompt: 'Which word does not belong with the others?',
     options: optionWords,
     correctIndex,
     explanation: `"${shared[0]}", and the others mean "${cluster.meaning}"; "${outsider}" does not.`,
@@ -133,7 +133,8 @@ function opposite(difficulty: Difficulty, rng: RNG): Item {
 
   return {
     subtest: 'wordMeaning',
-    prompt: `Which word means the OPPOSITE of "${target}"?\n${optionWords.join(', ')}`,
+    prompt: 'Which word means the opposite of the word below?',
+    stimulus: target,
     options: optionWords,
     correctIndex,
     explanation: `The opposite of "${target}" is "${answer}".`,
