@@ -2,3 +2,8 @@ node_modules
 dist
 .DS_Store
 *.local
+
+# Interactive / Playwright test artifacts
+/.playwright-mcp/
+/spatial2.png
+/review.png
