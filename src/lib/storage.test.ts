@@ -91,6 +91,22 @@ describe.runIf(hasWorkingLocalStorage)('storage', () => {
     localStorage.setItem(HISTORY_KEY, '{"foo":1}')
     expect(loadHistory()).toEqual([])
   })
+
+  it('drops corrupt/old-schema entries and keeps valid ones', () => {
+    const valid = sampleSession(1)
+    const stored = [
+      valid,
+      null, // not an object
+      { kind: 'practice', startedAt: 2 }, // missing runs
+      { kind: 'practice', startedAt: 3, runs: 'nope' }, // runs not an array
+      { kind: 'practice', startedAt: 4, runs: [{ subtest: 'x' }] }, // run missing answered
+      { kind: 'practice', startedAt: 5, runs: [{ answered: [] }] }, // run missing subtest
+    ]
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(stored))
+    const loaded = loadHistory()
+    expect(loaded).toHaveLength(1)
+    expect(loaded[0]).toEqual(valid)
+  })
 })
 
 // Always-on smoke tests: storage must never throw, even with no/broken

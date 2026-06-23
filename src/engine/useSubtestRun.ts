@@ -54,11 +54,15 @@ export function useSubtestRun(opts: UseSubtestRunOpts): UseSubtestRunState {
 
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<number[]>([])
-  const [phase, setPhase] = useState<RunPhase>('answering')
+  const [phase, setPhaseState] = useState<RunPhase>('answering')
   const answeredRef = useRef<AnsweredItem[]>([])
   const itemStartRef = useRef<number>(Date.now())
   const runStartRef = useRef<number>(Date.now())
   const finishedRef = useRef(false)
+  // Tracks the phase via a ref so re-entrant advance() calls (keyboard
+  // auto-repeat firing multiple keydowns before React re-renders) see the
+  // up-to-date phase rather than a stale captured closure value.
+  const phaseRef = useRef<RunPhase>('answering')
 
   // Lazily generate the item for the current index. Memoized so the same item
   // object is stable across re-renders within an index.
@@ -69,6 +73,12 @@ export function useSubtestRun(opts: UseSubtestRunOpts): UseSubtestRunState {
   }, [subtest, difficulty, seed, index])
 
   const isMulti = item.correctSet !== undefined
+
+  // Set phase state and keep phaseRef synchronized for re-entrancy guards.
+  const setPhase = useCallback((p: RunPhase) => {
+    phaseRef.current = p
+    setPhaseState(p)
+  }, [])
 
   // Reset the per-item timer whenever we move to a fresh item to answer.
   useEffect(() => {
@@ -91,7 +101,15 @@ export function useSubtestRun(opts: UseSubtestRunOpts): UseSubtestRunState {
 
   // Advance to the next item or finish (count mode reaching target / cap).
   const advance = useCallback(() => {
-    const target = mode === 'count' ? count : count // count is cap in timed mode
+    // Re-entrancy guard: only advance from the feedback phase. Keyboard
+    // auto-repeat can fire multiple keydowns before React re-renders and the
+    // stale submit closure can call advance() again; checking phaseRef (not a
+    // captured value) makes the second rapid call a no-op so we never skip an
+    // item. Setting phaseRef synchronously below closes the window.
+    if (finishedRef.current) return
+    if (phaseRef.current !== 'feedback') return
+    phaseRef.current = 'answering'
+    const target = count // count is the cap in both count and timed modes
     if (answeredRef.current.length >= target) {
       finish()
       return
@@ -99,7 +117,7 @@ export function useSubtestRun(opts: UseSubtestRunOpts): UseSubtestRunState {
     setSelected([])
     setPhase('answering')
     setIndex((i) => i + 1)
-  }, [mode, count, finish])
+  }, [count, finish, setPhase])
 
   // Record the current selection as an answered item.
   const recordAnswer = useCallback(
@@ -134,7 +152,7 @@ export function useSubtestRun(opts: UseSubtestRunOpts): UseSubtestRunState {
         }
       }
     },
-    [phase, recordAnswer, instantFeedback, count, finish],
+    [phase, recordAnswer, instantFeedback, count, finish, setPhase],
   )
 
   // Single-answer: selecting an option commits immediately.
@@ -160,6 +178,10 @@ export function useSubtestRun(opts: UseSubtestRunOpts): UseSubtestRunState {
       return
     }
     if (isMulti) {
+      // Pressing Enter with nothing selected is ignored: the user must pick at
+      // least one option before Enter submits a multi-select item. (Single-
+      // answer items commit on selection, not Enter, so are unaffected.)
+      if (selected.length === 0) return
       commit(selected)
     }
   }, [phase, isMulti, commit, selected, advance])

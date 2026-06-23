@@ -19,6 +19,22 @@ function getStore(): Storage | null {
   }
 }
 
+/**
+ * Validate that a parsed value looks like a SessionResult: an object with a
+ * `runs` array, where each run is an object with an `answered` array and a
+ * `subtest`. Guards History/Review against corrupt or old-schema data.
+ */
+function isValidSessionResult(value: unknown): value is SessionResult {
+  if (typeof value !== 'object' || value === null) return false
+  const obj = value as Record<string, unknown>
+  if (!Array.isArray(obj.runs)) return false
+  return obj.runs.every((run) => {
+    if (typeof run !== 'object' || run === null) return false
+    const r = run as Record<string, unknown>
+    return Array.isArray(r.answered) && r.subtest !== undefined
+  })
+}
+
 export function loadHistory(): SessionResult[] {
   const store = getStore()
   if (!store) return []
@@ -27,7 +43,9 @@ export function loadHistory(): SessionResult[] {
     if (raw === null) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed as SessionResult[]
+    // Drop any entries that don't look like valid SessionResults (corrupt /
+    // old-schema). Keep the valid ones; never throw.
+    return parsed.filter(isValidSessionResult)
   } catch {
     return []
   }
