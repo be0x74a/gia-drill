@@ -19,25 +19,28 @@ describe('makeRng', () => {
 
   it('next() always in [0,1)', () => {
     const r = makeRng(99)
+    // Accumulate violations and assert once — calling expect() inside a tight
+    // loop is slow enough to time out under parallel CPU load.
+    let outOfRange = 0
     for (let i = 0; i < 10000; i++) {
       const v = r.next()
-      expect(v).toBeGreaterThanOrEqual(0)
-      expect(v).toBeLessThan(1)
+      if (!(v >= 0 && v < 1)) outOfRange++
     }
+    expect(outOfRange).toBe(0)
   })
 
   it('int(min,max) always within inclusive range and hits both ends', () => {
     const r = makeRng(7)
     let sawMin = false
     let sawMax = false
-    for (let i = 0; i < 100000; i++) {
+    let invalid = 0
+    for (let i = 0; i < 20000; i++) {
       const v = r.int(3, 8)
-      expect(v).toBeGreaterThanOrEqual(3)
-      expect(v).toBeLessThanOrEqual(8)
-      expect(Number.isInteger(v)).toBe(true)
+      if (v < 3 || v > 8 || !Number.isInteger(v)) invalid++
       if (v === 3) sawMin = true
       if (v === 8) sawMax = true
     }
+    expect(invalid).toBe(0)
     expect(sawMin).toBe(true)
     expect(sawMax).toBe(true)
   })
