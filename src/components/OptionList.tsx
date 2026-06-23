@@ -10,13 +10,11 @@ interface OptionListProps {
   onSelect: (indices: number[]) => void
   feedback?: { correctIndices: number[] } | null
   disabled?: boolean
+  /** Render option text large + mono (number-speed data). */
+  variant?: 'numeric'
 }
 
 const LETTERS = 'ABCDEFGHI'
-
-function hotkeyLabel(i: number): string {
-  return `${i + 1} / ${LETTERS[i] ?? ''}`.trim()
-}
 
 export default function OptionList({
   options,
@@ -26,6 +24,7 @@ export default function OptionList({
   onSelect,
   feedback,
   disabled,
+  variant,
 }: OptionListProps) {
   const locked = disabled || !!feedback
 
@@ -88,17 +87,17 @@ export default function OptionList({
         const isWrongPick = feedback && isSelected && !isCorrect
 
         let stateClasses =
-          'border-neutral-700 bg-neutral-900 hover:bg-neutral-800 hover:border-neutral-600'
+          'border-border bg-surface hover:border-accent/60'
         if (feedback) {
           if (isCorrect) {
-            stateClasses = 'border-green-500 bg-green-950/40 text-green-200'
+            stateClasses = 'border-correct bg-correct-soft text-ink'
           } else if (isWrongPick) {
-            stateClasses = 'border-red-500 bg-red-950/40 text-red-200'
+            stateClasses = 'border-incorrect bg-incorrect-soft text-ink'
           } else {
-            stateClasses = 'border-neutral-800 bg-neutral-900/60 text-neutral-400'
+            stateClasses = 'border-border bg-surface/60 text-faint'
           }
         } else if (isSelected) {
-          stateClasses = 'border-indigo-500 bg-indigo-950/50 ring-1 ring-indigo-500'
+          stateClasses = 'border-accent bg-accent-soft'
         }
 
         return (
@@ -108,20 +107,27 @@ export default function OptionList({
             onClick={() => handleClick(i)}
             disabled={locked}
             aria-pressed={isSelected}
-            className={`relative flex min-h-[44px] w-full items-center gap-3 rounded-xl border p-4 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-default ${stateClasses}`}
+            className={`relative flex min-h-[3rem] w-full items-center gap-3 rounded-xl border p-4 text-left shadow-soft transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${stateClasses}`}
           >
-            <span className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border border-neutral-700 bg-neutral-950 px-1.5 text-xs font-mono text-neutral-400">
-              {hotkeyLabel(i)}
+            <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-bg px-1.5 font-mono text-xs text-muted">
+              {LETTERS[i] ?? i + 1}
             </span>
             <span className="flex-1">
               {isSvg ? (
                 <ShapeSvg spec={optionSvgs![i]} />
+              ) : variant === 'numeric' ? (
+                <span className="font-mono text-2xl tabular-nums">{label}</span>
               ) : (
                 <span className="text-lg">{label}</span>
               )}
             </span>
             {feedback && (isCorrect || isWrongPick) ? (
-              <span className="text-xl font-bold" aria-hidden="true">
+              <span
+                className={`text-xl font-bold ${
+                  isCorrect ? 'text-correct' : 'text-incorrect'
+                }`}
+                aria-hidden="true"
+              >
                 {isCorrect ? '✓' : '✗'}
               </span>
             ) : null}

@@ -57,9 +57,9 @@ export default function Timer({ seconds, running, onExpire, resetKey }: TimerPro
     <div
       role="timer"
       aria-live="off"
-      className={`font-mono tabular-nums text-2xl font-semibold tracking-wider ${
-        urgent ? 'text-amber-400' : 'text-neutral-200'
-      } ${remaining <= 5 ? 'text-red-500' : ''}`}
+      className={`font-mono text-2xl font-semibold tracking-wider tabular-nums transition-colors ${
+        urgent ? 'text-incorrect' : 'text-muted'
+      }`}
     >
       {format(remaining)}
     </div>

@@ -6,7 +6,7 @@ interface SparklineProps {
 
 export default function Sparkline({ values, width = 120, height = 32 }: SparklineProps) {
   if (values.length < 2) {
-    return <span className="text-neutral-600">—</span>
+    return <span className="text-faint">—</span>
   }
 
   const min = Math.min(...values)
@@ -29,7 +29,7 @@ export default function Sparkline({ values, width = 120, height = 32 }: Sparklin
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className="text-indigo-400"
+      className="text-accent"
       role="img"
       aria-label="trend"
     >

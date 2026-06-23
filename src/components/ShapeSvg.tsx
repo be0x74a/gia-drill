@@ -22,7 +22,16 @@ export default function ShapeSvg({ spec, className }: ShapeSvgProps) {
       aria-hidden="true"
     >
       {spec.paths.map((p, i) => (
-        <path key={i} d={p.d} transform={p.transform} fill={p.fill ?? 'none'} stroke={p.stroke} />
+        <path
+          key={i}
+          d={p.d}
+          transform={p.transform}
+          fill={p.fill ?? 'none'}
+          // Ensure shapes have a crisp outline on light/dark backgrounds even
+          // when the generator provides only a fill and no explicit stroke.
+          stroke={p.stroke ?? 'var(--ink)'}
+          strokeWidth={p.stroke ? undefined : 1}
+        />
       ))}
     </svg>
   )
