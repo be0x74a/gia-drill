@@ -1,3 +1,66 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --bg: #f4f0e6;
+  --surface: #fcfaf5;
+  --raised: #ffffff;
+  --border: #e5dece;
+  --ink: #2b2823;
+  --muted: #6f675a;
+  --faint: #9a9082;
+  --accent: #1c6b5e;
+  --accent-strong: #0f4a40;
+  --accent-soft: #e2efea;
+  --correct: #2f7d4e;
+  --correct-soft: #e4f0e6;
+  --incorrect: #b23a2b;
+  --incorrect-soft: #f6e5e0;
+  --stimulus-bg: #fbf6ea;
+  --shadow: rgba(43, 40, 35, 0.08);
+}
+
+.dark {
+  --bg: #16140f;
+  --surface: #1f1c16;
+  --raised: #262219;
+  --border: #39332a;
+  --ink: #efe9db;
+  --muted: #a89e8c;
+  --faint: #786f60;
+  --accent: #5fb6a4;
+  --accent-strong: #7fcbbb;
+  --accent-soft: #1e2b28;
+  --correct: #6fbe85;
+  --correct-soft: #1c2a20;
+  --incorrect: #e0806f;
+  --incorrect-soft: #2e1f1b;
+  --stimulus-bg: #211d15;
+  --shadow: rgba(0, 0, 0, 0.4);
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    /* Subtle warm paper texture */
+    background-image: radial-gradient(
+      var(--shadow) 0.5px,
+      transparent 0.5px
+    );
+    background-size: 18px 18px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Fraunces', serif;
+  }
+}
