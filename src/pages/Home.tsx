@@ -4,6 +4,7 @@ import Shell from '../components/Shell'
 import { SUBTESTS, SUBTEST_ORDER } from '../generators'
 import type { Difficulty, SubtestId } from '../generators/types'
 import { MOCK_CONFIG, PRACTICE_DEFAULTS } from '../constants'
+import { PRACTICE_COUNT } from '../exam/config'
 import type { MockConfigState, PracticeConfig } from './types'
 
 const DIFFICULTIES: Difficulty[] = [1, 2, 3]
@@ -48,6 +49,11 @@ export default function Home() {
   const startMock = () => {
     const state: MockConfigState = { difficulty }
     navigate('/mock', { state })
+  }
+
+  const startExam = () => {
+    const state: MockConfigState = { difficulty }
+    navigate('/exam', { state })
   }
 
   const totalMockQuestions = MOCK_CONFIG.reduce((n, c) => n + c.count, 0)
@@ -101,6 +107,30 @@ export default function Home() {
               </button>
             ))}
           </div>
+        </section>
+
+        {/* Booklet exam — faithful recreation of the real assessment UI */}
+        <section className="space-y-4 rounded-2xl border-2 border-accent/40 bg-accent-soft p-6 shadow-soft">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
+              New
+            </span>
+            <h2 className="font-display text-2xl text-ink">Booklet exam</h2>
+          </div>
+          <p className="text-sm leading-relaxed text-muted">
+            The full assessment styled and paced like the official Aptitude
+            booklet: each task is introduced, you get {PRACTICE_COUNT} practice
+            items, then a timed run with answer boxes you point and click —
+            including the Reasoning “study, then the statement disappears” step. Mobile
+            friendly, no keyboard needed.
+          </p>
+          <button
+            type="button"
+            onClick={startExam}
+            className="min-h-[3rem] w-full rounded-xl bg-accent px-4 text-lg font-semibold text-white shadow-soft transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Start booklet exam
+          </button>
         </section>
 
         {/* Practice */}
